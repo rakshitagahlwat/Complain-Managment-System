@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSMS — University Grievance & Resolution Portal</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#f0f4f8',
+              100: '#d9e2ec',
+              200: '#bcccdc',
+              300: '#9fb3c8',
+              400: '#829ab1',
+              500: '#627d98',
+              600: '#486581',
+              700: '#334e68',
+              800: '#243b53',
+              900: '#102a43',
+              950: '#0a1929',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar and subtle transitions */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .drawer-backdrop {
+      backdrop-filter: blur(2px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-md border-b border-navy-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-inner">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold tracking-tight text-lg leading-none">CSMS</span>
+              <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-navy-800 text-sky-300 border border-navy-700">University Portal</span>
+            </div>
+            <p class="text-[11px] text-slate-300 hidden md:block">Grievance Redressal & SLA Governance</p>
+          </div>
+        </div>
+
+        <!-- Quick Ticket Lookup Search Bar -->
+        <div class="flex-1 max-w-md hidden sm:block">
+          <form id="quick-lookup-form" class="relative">
+            <input
+              type="text"
+              id="quick-lookup-input"
+              placeholder="Quick Ticket Lookup (e.g., CSMS-2026-00101)..."
+              class="w-full bg-navy-800/90 text-white placeholder-slate-400 text-sm rounded-xl pl-9 pr-16 py-2 border border-navy-700 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-transparent transition"
+            />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+            </svg>
+            <button type="submit" class="absolute right-1.5 top-1 text-xs font-medium bg-sky-500 hover:bg-sky-400 text-navy-950 px-2.5 py-1 rounded-lg transition">
+              Find
+            </button>
+          </form>
+        </div>
+
+        <!-- Right Controls: Notification Bell & Interactive Role Switcher -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button
+              id="notif-bell-btn"
+              type="button"
+              aria-label="Notifications"
+              class="p-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-200 transition relative border border-navy-700"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow">
+                0
+              </span>
+            </button>
+
+            <!-- Notification Dropdown Drawer -->
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-40">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <span class="font-semibold text-sm text-navy-900">Notifications & Alerts</span>
+                <button id="mark-all-read-btn" type="button" class="text-xs font-medium text-sky-600 hover:text-sky-700">
+                  Mark all read
+                </button>
+              </div>
+              <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Role Switcher Dropdown -->
+          <div class="relative">
+            <label for="role-switcher" class="sr-only">Switch Active Role</label>
+            <div class="flex items-center bg-navy-800 border border-navy-700 rounded-xl px-2.5 py-1.5 gap-2">
+              <span id="role-avatar" class="w-7 h-7 rounded-lg bg-sky-500 text-navy-950 font-bold text-xs flex items-center justify-center shrink-0">
+                AS
+              </span>
+              <select
+                id="role-switcher"
+                class="bg-transparent text-white text-xs sm:text-sm font-medium focus:outline-none cursor-pointer pr-2 max-w-[140px] sm:max-w-[230px]"
+              >
+                <option value="student" class="text-slate-900">Student: Aarav Sharma (23CS1042)</option>
+                <option value="triage" class="text-slate-900">Triage Officer: Campus Helpdesk</option>
+                <option value="resolver" class="text-slate-900">Resolver: IT & Hostel Operations</option>
+                <option value="admin" class="text-slate-900">University Admin: Dean Welfare & QA</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Quick Ticket Lookup -->
+      <div class="pb-3 sm:hidden">
+        <form id="mobile-lookup-form" class="relative">
+          <input
+            type="text"
+            id="mobile-lookup-input"
+            placeholder="Lookup Ticket ID (e.g., CSMS-2026-00101)..."
+            class="w-full bg-navy-800 text-white placeholder-slate-400 text-xs rounded-xl pl-8 pr-14 py-2 border border-navy-700 focus:outline-none focus:ring-2 focus:ring-sky-400"
+          />
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+          </svg>
+          <button type="submit" class="absolute right-1 top-1 text-[11px] font-semibold bg-sky-500 text-navy-950 px-2.5 py-1 rounded-lg">
+            Find
+          </button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sub-Header / Context Banner & Navigation Tabs -->
+  <div class="bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="role-banner-title" class="text-xl sm:text-2xl font-bold text-navy-900 tracking-tight">
+              Student Grievance Dashboard
+            </h1>
+            <span id="role-badge-pill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+              Complainant View
+            </span>
+          </div>
+          <p id="role-banner-subtitle" class="text-sm text-slate-500 mt-0.5">
+            Welcome, Aarav Sharma (B.Tech CSE • Roll No. 23CS1042). Track your complaints or file a new grievance.
+          </p>
+        </div>
+
+        <!-- View Tabs & Primary CTA -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <nav class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" aria-label="Primary Tabs">
+            <button
+              id="tab-queue-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-navy-900 shadow-sm transition"
+            >
+              Complaint Queue
+            </button>
+            <button
+              id="tab-analytics-btn"
+              type="button"
+              class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-navy-900 transition"
+            >
+              SLA & Governance Analytics
+            </button>
+          </nav>
+
+          <button
+            id="open-wizard-btn"
+            type="button"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition"
+          >
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            File New Complaint
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- KPI Summary Cards -->
+    <section id="kpi-section" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Populated dynamically based on active role -->
+    </section>
+
+    <!-- VIEW 1: COMPLAINT TICKET QUEUE & FILTERS -->
+    <section id="queue-view" class="space-y-4">
+      <!-- Filter & Search Toolbar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-col lg:flex-row gap-3">
+          <!-- Keyword / ID Search -->
+          <div class="flex-1 relative">
+            <input
+              type="text"
+              id="filter-search"
+              placeholder="Search by Ticket ID, subject, campus location, or student..."
+              class="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-700 focus:border-transparent"
+            />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+            </svg>
+          </div>
+
+          <!-- Status Filter -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:w-auto">
+            <select id="filter-status" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-700">
+              <option value="ALL">All Statuses</option>
+              <option value="Submitted">Submitted</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Assigned">Assigned</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Pending Student Info">Pending Student Info</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Closed">Closed</option>
+              <option value="Reopened">Reopened</option>
+            </select>
+
+            <!-- University Category Filter -->
+            <select id="filter-category" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-700">
+              <option value="ALL">All University Categories</option>
+              <option value="Hostel & Accommodation">Hostel & Accommodation</option>
+              <option value="Academic & Examinations">Academic & Examinations</option>
+              <option value="Campus IT & Wi-Fi">Campus IT & Wi-Fi</option>
+              <option value="Library & Labs">Library & Labs</option>
+              <option value="Transport & Security">Transport & Security</option>
+              <option value="Canteen & Hygiene">Canteen & Hygiene</option>
+              <option value="Fees & Scholarships">Fees & Scholarships</option>
+            </select>
+
+            <!-- Priority Filter -->
+            <select id="filter-priority" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-navy-700">
+              <option value="ALL">All Priorities</option>
+              <option value="Critical">Critical (24h SLA)</option>
+              <option value="High">High (48h SLA)</option>
+              <option value="Medium">Medium (5d SLA)</option>
+              <option value="Low">Low (10d SLA)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Active Filter Summary & Clear -->
+        <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+          <span id="ticket-count-label">Showing 0 complaints</span>
+          <div class="flex items-center gap-3">
+            <button id="export-csv-quick-btn" type="button" class="text-navy-700 hover:text-navy-900 font-medium inline-flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+              </svg>
+              Export CSV
+            </button>
+            <button id="clear-filters-btn" type="button" class="text-sky-600 hover:text-sky-700 font-medium">
+              Reset Filters
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Responsive Tickets Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-left">
+            <thead class="bg-slate-50 text-slate-600 text-xs font-semibold uppercase tracking-wider">
+              <tr>
+                <th class="px-4 py-3.5">Ticket ID & Date</th>
+                <th class="px-4 py-3.5">Complaint Subject & Location</th>
+                <th class="px-4 py-3.5">Category & Dept</th>
+                <th class="px-4 py-3.5">Priority</th>
+                <th class="px-4 py-3.5">Status</th>
+                <th class="px-4 py-3.5">SLA Countdown</th>
+                <th class="px-4 py-3.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tickets-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Rows injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+        <div id="empty-tickets-state" class="hidden py-12 px-4 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <h3 class="text-sm font-semibold text-slate-900">No complaints match your filters</h3>
+          <p class="text-xs text-slate-500 mt-1">Try clearing active search filters or file a new university grievance.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: UNIVERSITY ADMIN ANALYTICS & SLA GOVERNANCE -->
+    <section id="analytics-view" class="hidden space-y-6">
+      <!-- Top Governance Header Banner -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-navy-900">University SLA Compliance & Department Governance</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Real-time operational metrics, department bottleneck breakdown, configurable SLA policies, and WORM audit trail.</p>
+        </div>
+        <button
+          id="export-csv-admin-btn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition shrink-0"
+        >
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Export University Audit CSV
+        </button>
+      </div>
+
+      <!-- Visual Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Complaints by Department/Category -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-navy-900">Complaints by University Category</h3>
+              <p class="text-xs text-slate-500">Distribution across campus service units</p>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700" id="chart-total-badge">0 Total</span>
+          </div>
+          <div id="category-chart-bars" class="space-y-3.5">
+            <!-- Injected dynamically -->
+          </div>
+        </div>
+
+        <!-- Lifecycle Status & SLA Health Breakdown -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between space-y-5">
+          <div>
+            <h3 class="text-sm font-bold text-navy-900">Resolution Lifecycle & SLA Health</h3>
+            <p class="text-xs text-slate-500">Live proportion of tickets by resolution state and SLA compliance</p>
+          </div>
+
+          <!-- Stacked Lifecycle Progress Bar -->
+          <div>
+            <div class="flex justify-between text-xs font-medium text-slate-600 mb-1.5">
+              <span>Lifecycle Distribution</span>
+              <span id="sla-compliance-rate-label" class="font-bold text-emerald-600">100% SLA Compliant</span>
+            </div>
+            <div id="lifecycle-stacked-bar" class="w-full h-4 rounded-full bg-slate-100 overflow-hidden flex">
+              <!-- Segments injected dynamically -->
+            </div>
+            <div id="lifecycle-legend" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4 text-xs">
+              <!-- Legend items injected dynamically -->
+            </div>
+          </div>
+
+          <!-- Student Satisfaction Summary -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Avg Student Satisfaction</p>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span id="avg-csat-score" class="text-2xl font-extrabold text-navy-900">4.5</span>
+                <span class="text-xs text-slate-500">/ 5.0 Stars</span>
+              </div>
+            </div>
+            <div id="avg-csat-stars" class="flex items-center gap-1 text-amber-400 text-lg">
+              ★★★★★
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Configurable SLA Policy Matrix & Immutable Audit Log -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- SLA Policy Configuration Table (5 cols) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-navy-900">Configurable SLA Policy Matrix</h3>
+              <p class="text-xs text-slate-500">Resolution windows & auto-escalation rules (FR-22)</p>
+            </div>
+            <span id="sla-edit-hint" class="text-[11px] font-medium px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
+              Admin Editable
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs text-left divide-y divide-slate-200">
+              <thead class="bg-slate-50 text-slate-600 font-semibold">
+                <tr>
+                  <th class="px-3 py-2.5">Priority</th>
+                  <th class="px-3 py-2.5">1st Resp.</th>
+                  <th class="px-3 py-2.5">Resolution (Hrs)</th>
+                  <th class="px-3 py-2.5">Escalation</th>
+                </tr>
+              </thead>
+              <tbody id="sla-policy-tbody" class="divide-y divide-slate-100">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+          <div id="sla-save-bar" class="mt-3 pt-3 border-t border-slate-100 flex justify-end">
+            <button id="save-sla-policy-btn" type="button" class="px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">
+              Update SLA Thresholds
+            </button>
+          </div>
+        </div>
+
+        <!-- Immutable Audit Trail Log (7 cols) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-navy-900">Immutable System Audit Trail (WORM Log)</h3>
+              <p class="text-xs text-slate-500">Tamper-evident record of state transitions, escalations & role actions (FR-36)</p>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">LIVE</span>
+          </div>
+          <div id="audit-log-container" class="max-h-72 overflow-y-auto divide-y divide-slate-100 border border-slate-100 rounded-xl">
+            <!-- Audit log entries injected dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-navy-900">CSMS v1.0</span>
+        <span>•</span>
+        <span>University Student Grievance & SLA Resolution System (IEEE 830 Compliant)</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button id="reset-demo-btn" type="button" class="text-rose-600 hover:text-rose-700 font-semibold underline underline-offset-2">
+          Reset Demo Data
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: 3-STEP UNIVERSITY COMPLAINT SUBMISSION WIZARD                  -->
+  <!-- ===================================================================== -->
+  <div id="wizard-modal" class="hidden fixed inset-0 z-40 overflow-y-auto bg-slate-900/60 drawer-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+      <!-- Modal Header -->
+      <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold">File University Grievance</h2>
+          <p class="text-xs text-slate-300">3-Step Structured Submission & Automated Department Routing</p>
+        </div>
+        <button id="close-wizard-btn" type="button" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-navy-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Wizard Step Progress Indicator -->
+      <div class="bg-slate-50 px-6 py-3 border-b border-slate-200">
+        <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
+          <div id="wiz-step-ind-1" class="flex items-center gap-2 text-navy-900">
+            <span class="w-6 h-6 rounded-full bg-navy-900 text-white flex items-center justify-center text-[11px]">1</span>
+            <span>Category & Details</span>
+          </div>
+          <div id="wiz-step-ind-2" class="flex items-center gap-2 text-slate-400">
+            <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[11px]">2</span>
+            <span>Evidence & Privacy</span>
+          </div>
+          <div id="wiz-step-ind-3" class="flex items-center gap-2 text-slate-400">
+            <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[11px]">3</span>
+            <span>Review & Submit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wizard Form Content -->
+      <form id="complaint-wizard-form" class="p-6 space-y-5">
+        <!-- STEP 1 -->
+        <div id="wizard-step-1" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">University Category *</label>
+              <select id="wiz-category" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-navy-700 focus:outline-none">
+                <option value="Hostel & Accommodation">Hostel & Accommodation</option>
+                <option value="Academic & Examinations">Academic & Examinations</option>
+                <option value="Campus IT & Wi-Fi">Campus IT & Wi-Fi</option>
+                <option value="Library & Labs">Library & Labs</option>
+                <option value="Transport & Security">Transport & Security</option>
+                <option value="Canteen & Hygiene">Canteen & Hygiene</option>
+                <option value="Fees & Scholarships">Fees & Scholarships</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Subcategory *</label>
+              <select id="wiz-subcategory" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-navy-700 focus:outline-none">
+                <!-- Dynamically populated based on category -->
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Priority Level *</label>
+              <select id="wiz-priority" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-navy-700 focus:outline-none">
+                <option value="Medium">Medium (5 Days SLA)</option>
+                <option value="High">High (48 Hours SLA)</option>
+                <option value="Critical">Critical (24 Hours SLA)</option>
+                <option value="Low">Low (10 Days SLA)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Campus Location / Block *</label>
+              <input type="text" id="wiz-location" required placeholder="e.g., Boys Hostel Block-B, Room 304" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-navy-700 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Incident Date *</label>
+              <input type="date" id="wiz-date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-navy-700 focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Complaint Subject *</label>
+            <input type="text" id="wiz-subject" required maxlength="120" placeholder="Concise summary of the grievance..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-navy-700 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Detailed Description *</label>
+            <textarea id="wiz-description" required rows="4" placeholder="Provide complete facts, dates, room/lab numbers, and steps already taken..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-navy-700 focus:outline-none"></textarea>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div id="wizard-step-2" class="hidden space-y-5">
+          <!-- File Upload Dropzone -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Supporting Evidence Attachments (Optional • Max 3 files, 10 MB each)</label>
+            <div class="border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center bg-slate-50 hover:bg-slate-100/70 transition">
+              <svg class="w-8 h-8 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              <p class="text-xs font-medium text-slate-700">Select PDF, JPG, PNG, or DOCX files</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Server-side MIME validation & antivirus scan simulated</p>
+              <label class="mt-3 inline-block cursor-pointer px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-navy-900 hover:bg-slate-50 shadow-sm">
+                Browse Files
+                <input type="file" id="wiz-file-input" multiple accept=".pdf,.jpg,.jpeg,.png,.docx" class="hidden" />
+              </label>
+            </div>
+            <ul id="wiz-file-list" class="mt-3 space-y-2">
+              <!-- Selected file chips -->
+            </ul>
+          </div>
+
+          <!-- Confidential / Anonymous Filing Toggle -->
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 flex items-start justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+                <span class="text-sm font-bold text-navy-900">Confidential / Anonymous Filing Mode (FR-10)</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">
+                Masks your name, Roll No., email, and phone number from Department Resolvers and Triage queues while still allowing you to track progress and receive replies.
+              </p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+              <input type="checkbox" id="wiz-anonymous" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-navy-900"></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div id="wizard-step-3" class="hidden space-y-4">
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3 text-sm">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Grievance Submission Summary</span>
+              <span id="rev-anon-badge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Anonymous Mode ON</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <span class="text-slate-500 block">Category & Subcategory</span>
+                <span id="rev-category" class="font-semibold text-navy-900"></span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Auto-Routed Department</span>
+                <span id="rev-dept" class="font-semibold text-sky-700"></span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Priority & SLA Commitment</span>
+                <span id="rev-priority" class="font-semibold text-navy-900"></span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Location & Incident Date</span>
+                <span id="rev-location" class="font-semibold text-navy-900"></span>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-200">
+              <span class="text-xs text-slate-500 block">Subject</span>
+              <p id="rev-subject" class="font-bold text-navy-900 text-sm"></p>
+              <p id="rev-description" class="text-xs text-slate-600 mt-1 whitespace-pre-line"></p>
+            </div>
+            <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
+              <span class="text-slate-500">Attachments Ready:</span>
+              <span id="rev-files" class="font-semibold text-navy-900">0 files</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wizard Navigation Footer -->
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-between">
+          <button id="wiz-prev-btn" type="button" class="hidden px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50">
+            ← Previous
+          </button>
+          <div class="ml-auto flex items-center gap-2">
+            <button id="wiz-next-btn" type="button" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              Next Step →
+            </button>
+            <button id="wiz-submit-btn" type="submit" class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              Submit Official Complaint
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Confirmation View (shown right after submit) -->
+      <div id="wizard-confirmation" class="hidden p-8 text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-xl font-extrabold text-navy-900">Grievance Registered Successfully</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Your ticket has been logged and automatically routed to the responsible department.</p>
+        </div>
+        <div class="inline-block bg-slate-100 border border-slate-200 rounded-2xl px-6 py-3">
+          <span class="text-[11px] uppercase tracking-wider text-slate-500 block font-semibold">Official Tracking ID</span>
+          <span id="conf-ticket-id" class="text-xl font-mono font-extrabold text-navy-900 tracking-wide">CSMS-2026-00108</span>
+        </div>
+        <p id="conf-sla-note" class="text-xs text-slate-600"></p>
+        <div class="pt-3 flex justify-center gap-3">
+          <button id="conf-view-ticket-btn" type="button" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold">
+            Inspect Ticket Timeline
+          </button>
+          <button id="conf-done-btn" type="button" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50">
+            Back to Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER DRAWER: TICKET INSPECTION, WORKFLOW & TWO-WAY THREAD       -->
+  <!-- ===================================================================== -->
+  <div id="ticket-drawer" class="hidden fixed inset-0 z-40 overflow-hidden bg-slate-900/60 drawer-backdrop">
+    <div class="absolute inset-y-0 right-0 max-w-3xl w-full bg-white shadow-2xl border-l border-slate-200 flex flex-col">
+      <!-- Drawer Header -->
+      <div class="bg-navy-900 text-white px-6 py-4 flex items-start justify-between gap-4 shrink-0">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="drawer-ticket-id" class="font-mono text-sm font-bold text-sky-300">CSMS-2026-00101</span>
+            <span id="drawer-status-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/15 text-white">In Progress</span>
+            <span id="drawer-anon-pill" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30">
+              Confidential / Masked ID
+            </span>
+          </div>
+          <h2 id="drawer-ticket-subject" class="text-base sm:text-lg font-bold mt-1 leading-snug">
+            Complaint Subject
+          </h2>
+        </div>
+        <button id="close-drawer-btn" type="button" class="p-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-200 transition shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Drawer Body -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-6">
+        <!-- Horizontal Visual Lifecycle Stepper -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Lifecycle Progression</span>
+            <span id="drawer-sla-pill" class="text-xs font-semibold px-2.5 py-1 rounded-lg">SLA Active</span>
+          </div>
+          <div id="lifecycle-stepper" class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+            <!-- Stepper nodes injected dynamically -->
+          </div>
+        </div>
+
+        <!-- Metadata Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white rounded-2xl p-4 border border-slate-200 text-xs">
+          <div>
+            <span class="text-slate-400 block">Complainant</span>
+            <span id="drawer-student" class="font-semibold text-navy-900"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Assigned Dept</span>
+            <span id="drawer-dept" class="font-semibold text-navy-900"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Category</span>
+            <span id="drawer-category" class="font-semibold text-navy-900"></span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Campus Location</span>
+            <span id="drawer-location" class="font-semibold text-navy-900"></span>
+          </div>
+        </div>
+
+        <!-- Detailed Description & Evidence Chips -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Incident Description & Evidence</h3>
+          <p id="drawer-description" class="text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200 leading-relaxed whitespace-pre-line"></p>
+          <div id="drawer-attachments" class="flex flex-wrap gap-2">
+            <!-- Attachment chips -->
+          </div>
+          <div id="drawer-resolution-box" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 block mb-1">Official Resolution Summary</span>
+            <p id="drawer-resolution-text" class="text-sm text-emerald-950"></p>
+          </div>
+        </div>
+
+        <!-- ROLE-SPECIFIC WORKFLOW CONTROLS -->
+        <div id="role-workflow-panel" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+          <!-- Dynamically populated based on active role and current ticket state -->
+        </div>
+
+        <!-- TWO-WAY THREADED COMMUNICATION & ACTIVITY TIMELINE -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Communication & Activity Timeline</h3>
+            <span id="thread-visibility-hint" class="text-[11px] text-slate-400"></span>
+          </div>
+
+          <div id="drawer-timeline" class="space-y-3">
+            <!-- Messages & Status history items -->
+          </div>
+
+          <!-- Reply Composer -->
+          <form id="thread-reply-form" class="bg-white rounded-2xl border border-slate-300 p-3 space-y-2.5 shadow-sm">
+            <textarea
+              id="thread-reply-input"
+              rows="2"
+              required
+              placeholder="Write an update, clarification, or response..."
+              class="w-full text-sm text-slate-800 focus:outline-none resize-none"
+            ></textarea>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <div id="internal-note-toggle-wrap" class="hidden">
+                <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+                  <input type="checkbox" id="internal-note-checkbox" class="rounded text-amber-600 focus:ring-0" />
+                  <span>Staff-Only Internal Note (Hidden from Student)</span>
+                </label>
+              </div>
+              <button type="submit" class="ml-auto px-4 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">
+                Post Message
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (VANILLA JAVASCRIPT)                                -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'csms_university_portal_v1';
+
+      // Category to Department & Subcategories mapping
+      const CATEGORY_META = {
+        'Hostel & Accommodation': {
+          dept: 'Hostel & Residential Welfare',
+          subcategories: ['Plumbing & Water Supply', 'Electrical & AC Maintenance', 'Room Allocation & Furniture', 'Hostel Mess & Cleanliness']
+        },
+        'Academic & Examinations': {
+          dept: 'Office of Dean Academics & COE',
+          subcategories: ['Internal Marks Discrepancy', 'Exam Schedule / Hall Ticket', 'Attendance Correction', 'Course Registration']
+        },
+        'Campus IT & Wi-Fi': {
+          dept: 'IT & Network Infrastructure',
+          subcategories: ['Hostel / Campus Wi-Fi Outage', 'LMS / ERP Login Issue', 'Smart Classroom Equipment', 'Official Email Access']
+        },
+        'Library & Labs': {
+          dept: 'Central Library & Lab Operations',
+          subcategories: ['Lab Equipment Fault', 'Book Availability / Fine Dispute', 'Research Database Access', 'Reading Room Hours']
+        },
+        'Transport & Security': {
+          dept: 'Campus Security & Fleet Office',
+          subcategories: ['University Bus Delay / Route', 'ID Card / Gate Pass Issue', 'Parking & Traffic', 'Campus Lighting & Safety']
+        },
+        'Canteen & Hygiene': {
+          dept: 'Campus Dining & Sanitation Committee',
+          subcategories: ['Food Quality & Hygiene', 'Overpricing / Billing', 'Washroom Sanitation', 'Drinking Water Cooler']
+        },
+        'Fees & Scholarships': {
+          dept: 'Finance & Student Aid Cell',
+          subcategories: ['Scholarship Disbursement Delay', 'Fee Receipt / Refund', 'Education Loan Documentation', 'Hostel Fee Adjustment']
+        }
+      };
+
+      const DEPARTMENTS = Object.values(CATEGORY_META).map(c => c.dept);
+
+      // Role definitions
+      const ROLES = {
+        student: {
+          key: 'student',
+          avatar: 'AS',
+          name: 'Aarav Sharma',
+          rollNo: '23CS1042',
+          program: 'B.Tech CSE (3rd Year)',
+          title: 'Student Grievance Dashboard',
+          badge: 'Complainant View',
+          subtitle: 'Welcome, Aarav Sharma (B.Tech CSE • Roll No. 23CS1042). Track your complaints or file a new grievance.'
+        },
+        triage: {
+          key: 'triage',
+          avatar: 'TH',
+          name: 'Priya Nair (Triage Officer)',
+          title: 'Campus Helpdesk Triage Queue',
+          badge: 'Triage Officer View',
+          subtitle: 'Verify incoming student complaints, adjust priorities, link duplicates, and route tickets to University Departments.'
+        },
+        resolver: {
+          key: 'resolver',
+          avatar: 'DR',
+          name: 'Dr. Rajesh Verma (Dept. Resolver)',
+          title: 'Department Investigation & Resolution Desk',
+          badge: 'Department Resolver View',
+          subtitle: 'Investigate assigned campus issues, request student clarifications (pauses SLA), and publish official resolutions.'
+        },
+        admin: {
+          key: 'admin',
+          avatar: 'DW',
+          name: 'Prof. Meera Krishnan (Dean Student Welfare)',
+          title: 'University Grievance Governance & SLA Portal',
+          badge: 'University Admin View',
+          subtitle: 'Monitor campus-wide SLA compliance, department turnaround times, audit logs, and policy thresholds.'
+        }
+      };
+
+      // Helper to offset timestamps relative to now for realistic SLA demos
+      const hoursFromNow = (h) => new Date(Date.now() + h * 3600 * 1000).toISOString();
+
+      // Default Seed State (7 varied university complaints)
+      function getSeedState() {
+        return {
+          activeRole: 'student',
+          activeTab: 'queue',
+          slaPolicies: {
+            Critical: { responseHours: 4, resolutionHours: 24, escalation: 'Dean Student Welfare & Registrar' },
+            High: { responseHours: 8, resolutionHours: 48, escalation: 'Department Head & Warden' },
+            Medium: { responseHours: 24, resolutionHours: 120, escalation: 'Department Coordinator' },
+            Low: { responseHours: 48, resolutionHours: 240, escalation: 'Section Supervisor' }
+          },
+          tickets: [
+            {
+              id: 'CSMS-2026-00101',
+              subject: 'Complete Wi-Fi Outage in Boys Hostel Block-B (3rd & 4th Floor)',
+              category: 'Campus IT & Wi-Fi',
+              subcategory: 'Hostel / Campus Wi-Fi Outage',
+              dept: 'IT & Network Infrastructure',
+              priority: 'Critical',
+              status: 'In Progress',
+              location: 'Boys Hostel Block-B, Floors 3 & 4',
+              incidentDate: '2026-12-04',
+              createdAt: hoursFromNow(-19),
+              slaDeadline: hoursFromNow(5), // 5 hours left -> At Risk!
+              slaPaused: false,
+              isAnonymous: false,
+              studentName: 'Aarav Sharma',
+              studentRoll: '23CS1042',
+              studentEmail: 'aarav.23cs1042@university.edu',
+              description: 'The campus access points AP-B301 and AP-B402 have been offline since yesterday evening. Over 90 students are unable to access the LMS or submit lab assignments.',
+              attachments: [
+                { name: 'router_ping_error.png', size: '1.4 MB', type: 'PNG' },
+                { name: 'block_b_affected_rooms.pdf', size: '420 KB', type: 'PDF' }
+              ],
+              resolutionSummary: '',
+              feedback: null,
+              isDuplicateOf: null,
+              timeline: [
+                { type: 'status', actor: 'Aarav Sharma (Student)', text: 'Complaint submitted and assigned Ticket ID CSMS-2026-00101.', time: hoursFromNow(-19), internal: false },
+                { type: 'status', actor: 'System Auto-Router', text: 'Routed to IT & Network Infrastructure under Critical SLA (24h).', time: hoursFromNow(-18.9), internal: false },
+                { type: 'message', actor: 'Priya Nair (Triage Officer)', text: 'Verified multiple reports from Block-B. Escalated priority to Critical.', time: hoursFromNow(-16), internal: false },
+                { type: 'message', actor: 'Dr. Rajesh Verma (Resolver)', text: 'Switch core fiber link on Floor 3 failed diagnostics. Replacement SFP module dispatched with network technician.', time: hoursFromNow(-6), internal: false },
+                { type: 'message', actor: 'Dr. Rajesh Verma (Resolver)', text: 'Internal Note: Vendor spare arrived at IT store; scheduled for physical swap at 2:00 PM today.', time: hoursFromNow(-3), internal: true }
+              ]
+            },
+            {
+              id: 'CSMS-2026-00102',
+              subject: 'Mid-Semester Operating Systems Internal Marks Missing on ERP Portal',
+              category: 'Academic & Examinations',
+              subcategory: 'Internal Marks Discrepancy',
+              dept: 'Office of Dean Academics & COE',
+              priority: 'High',
+              status: 'Pending Student Info',
+              location: 'Academic Block-2, CSE Department',
+              incidentDate: '2026-12-02',
+              createdAt: hoursFromNow(-32),
+              slaDeadline: hoursFromNow(28),
+              slaPaused: true,
+              isAnonymous: false,
+              studentName: 'Aarav Sharma',
+              studentRoll: '23CS1042',
+              studentEmail: 'aarav.23cs1042@university.edu',
+              description: 'My score for CS302 Operating Systems Mid-Term (Section B) shows as "AB (Absent)" on the student ERP even though I appeared for the exam and signed the attendance sheet.',
+              attachments: [
+                { name: 'erp_grade_screenshot.jpg', size: '890 KB', type: 'JPG' }
+              ],
+              resolutionSummary: '',
+              feedback: null,
+              isDuplicateOf: null,
+              timeline: [
+                { type: 'status', actor: 'Aarav Sharma (Student)', text: 'Complaint submitted to Academic & Examinations.', time: hoursFromNow(-32), internal: false },
+                { type: 'status', actor: 'Dr. Rajesh Verma (Resolver)', text: 'Status moved to Pending Student Info (SLA Clock Paused).', time: hoursFromNow(-10), internal: false },
+                { type: 'message', actor: 'Dr. Rajesh Verma (Resolver)', text: 'Please upload a scanned copy of your stamped Exam Hall Ticket or Answer Booklet acknowledgement slip so COE can verify seat number.', time: hoursFromNow(-10), internal: false }
+              ]
+            },
+            {
+              id: 'CSMS-2026-00103',
+              subject: 'Hot Water Solar Geyser Malfunction in Girls Hostel Wing-A',
+              category: 'Hostel & Accommodation',
+              subcategory: 'Plumbing & Water Supply',
+              dept: 'Hostel & Residential Welfare',
+              priority: 'High',
+              status: 'Resolved',
+              location: 'Girls Hostel Wing-A, 2nd Floor',
+              incidentDate: '2026-11-30',
+              createdAt: hoursFromNow(-60),
+              slaDeadline: hoursFromNow(-12),
+              slaPaused: false,
+              isAnonymous: false,
+              studentName: 'Aarav Sharma',
+              studentRoll: '23CS1042',
+              studentEmail: 'aarav.23cs1042@university.edu',
+              description: 'Reported on behalf of Wing-A residents: the centralized geyser line is supplying only cold water during morning hours (6 AM - 9 AM).',
+              attachments: [],
+              resolutionSummary: 'Replaced the faulty thermostat relay and flushed air-lock from the Wing-A solar manifold. Water temperature verified at 52°C by Hostel Supervisor.',
+              feedback: null,
+              isDuplicateOf: null,
+              timeline: [
+                { type: 'status', actor: 'Aarav Sharma (Student)', text: 'Complaint submitted.', time: hoursFromNow(-60), internal: false },
+                { type: 'status', actor: 'Dr. Rajesh Verma (Resolver)', text: 'Status changed to Resolved. Student feedback window (7 days) initiated.', time: hoursFromNow(-14), internal: false }
+              ]
+            },
+            {
+              id: 'CSMS-2026-00104',
+              subject: 'Unhygienic Drinking Water Cooler Near Central Auditorium Canteen',
+              category: 'Canteen & Hygiene',
+              subcategory: 'Drinking Water Cooler',
+              dept: 'Campus Dining & Sanitation Committee',
+              priority: 'Critical',
+              status: 'Under Review',
+              location: 'Central Food Court, Gate 2',
+              incidentDate: '2026-12-05',
+              createdAt: hoursFromNow(-3),
+              slaDeadline: hoursFromNow(21),
+              slaPaused: false,
+              isAnonymous: true,
+              studentName: 'Ananya Verma',
+              studentRoll: '22EC0891',
+              studentEmail: 'ananya.22ec0891@university.edu',
+              description: 'The RO water cooler outside Canteen Block-C has visible sediment and the UV service indicator is blinking red. Needs immediate sanitization.',
+              attachments: [
+                { name: 'ro_indicator_photo.jpg', size: '2.1 MB', type: 'JPG' }
+              ],
+              resolutionSummary: '',
+              feedback: null,
+              isDuplicateOf: null,
+              timeline: [
+                { type: 'status', actor: 'Confidential Student', text: 'Anonymous complaint submitted.', time: hoursFromNow(-3), internal: false },
+                { type: 'message', actor: 'Priya Nair (Triage Officer)', text: 'Internal Note: Flagged for immediate inspection by Sanitation Committee.', time: hoursFromNow(-1.5), internal: true }
+              ]
+            },
+            {
+              id: 'CSMS-2026-00105',
+              subject: 'University Shuttle Bus Route-7 Skipping Knowledge Park Metro Stop',
+              category: 'Transport & Security',
+              subcategory: 'University Bus Delay / Route',
+              dept: 'Campus Security & Fleet Office',
+              priority: 'Medium',
+              status: 'Submitted',
+              location: 'Main Gate Bus Bay #4',
+              incidentDate: '2026-12-05',
+              createdAt: hoursFromNow(-1),
+              slaDeadline: hoursFromNow(119),
+              slaPaused: false,
+              isAnonymous: false,
+              studentName: 'Rohan Kulkarni',
+              studentRoll: '24ME0412',
+              studentEmail: 'rohan.24me0412@university.edu',
+              description: 'The 8:15 AM morning shuttle on Route-7 bypassed the Metro Feeder pickup point twice this week without prior notice on the transport app.',
+              attachments: [],
+              resolutionSummary: '',
+              feedback: null,
+              isDuplicateOf: null,
+              timeline: [
+                { type: 'status', actor: 'Rohan Kulkarni (Student)', text: 'Complaint submitted and queued for Triage review.', time: hoursFromNow(-1), internal: false }
+              ]
+            },
+            {
+              id: 'CSMS-2026-00106',
+              subject: 'Oscilloscope Calibration & Probe Shortage in Electronics Lab-4',
+              category: 'Library & Labs',
+              subcategory: 'Lab Equipment Fault',
+              dept: 'Central Library & Lab Operations',
+              priority: 'High',
+              status: 'Assigned',
+              location: 'ECE Building, Digital & Analog Lab-4',
+              incidentDate: '2026-12-01',
+              createdAt: hoursFromNow(-52),
+              slaDeadline: hoursFromNow(-4), // Overdue / Breached SLA!
+              slaPaused: false,
+              isAnonymous: false,
+              studentName: 'Sneha Iyer',
+              studentRoll: '23EC0154',
+              studentEmail: 'sneha.23ec0154@university.edu',
+              description: 'Four bench oscilloscopes on tables 5-8 have broken BNC probes, causing delays during practical lab evaluations.',
+              attachments: [
+                { name: 'lab4_bench_inventory.docx', size: '310 KB', type: 'DOCX' }
+              ],
+              resolutionSummary: '',
+              feedback: null,
+              isDuplicateOf: null,
+              timeline: [
+                { type: 'status', actor: 'Sneha Iyer (Student)', text: 'Complaint submitted.', time: hoursFromNow(-52), internal: false },
+                { type: 'status', actor: 'Priya Nair (Triage Officer)', text: 'Assigned to Central Library & Lab Operations.', time: hoursFromNow(-46), internal: false },
+                { type: 'status', actor: 'SLA Escalation Engine', text: 'SLA Resolution Threshold Breached! Auto-escalated to Department Head.', time: hoursFromNow(-4), internal: false }
+              ]
+            },
+            {
+              id: 'CSMS-2026-00107',
+              subject: 'Merit-cum-Means Scholarship Fee Adjustment Receipt Pending',
+              category: 'Fees & Scholarships',
+              subcategory: 'Scholarship Disbursement Delay',
+              dept: 'Finance & Student Aid Cell',
+              priority: 'Low',
+              status: 'Closed',
+              location: 'Admin Block, Accounts Counter 3',
+              incidentDate: '2026-11-18',
+              createdAt: hoursFromNow(-240),
+              slaDeadline: hoursFromNow(-48),
+              slaPaused: false,
+              isAnonymous: false,
+              studentName: 'Aarav Sharma',
+              studentRoll: '23CS1042',
+              studentEmail: 'aarav.23cs1042@university.edu',
+              description: 'Requested updated semester fee ledger reflecting the 25% Dean Merit Scholarship waiver approved in October.',
+              attachments: [
+                { name: 'scholarship_approval_letter.pdf', size: '540 KB', type: 'PDF' }
+              ],
+              resolutionSummary: 'Scholarship waiver of ₹28,500 credited to Student Ledger #23CS1042. Updated no-dues receipt published on ERP.',
+              feedback: {
+                rating: 5,
+                comment: 'Very prompt accounting reconciliation once verified. Thank you!',
+                submittedAt: hoursFromNow(-120)
+              },
+              isDuplicateOf: null,
+              timeline: [
+                { type: 'status', actor: 'Aarav Sharma (Student)', text: 'Complaint submitted.', time: hoursFromNow(-240), internal: false },
+                { type: 'status', actor: 'Dr. Rajesh Verma (Resolver)', text: 'Resolved with ledger credit confirmation.', time: hoursFromNow(-150), internal: false },
+                { type: 'status', actor: 'System Auto-Scheduler', text: 'Ticket permanently Closed after 5-star student confirmation.', time: hoursFromNow(-120), internal: false }
+              ]
+            }
+          ],
+          notifications: [
+            {
+              id: 'n1',
+              ticketId: 'CSMS-2026-00101',
+              title: 'SLA Warning (75% Elapsed): CSMS-2026-00101',
+              body: 'Critical Hostel Wi-Fi outage ticket has 5h remaining before escalation.',
+              time: '15 mins ago',
+              read: false
+            },
+            {
+              id: 'n2',
+              ticketId: 'CSMS-2026-00102',
+              title: 'Action Required: Info Requested on CSMS-2026-00102',
+              body: 'COE Resolver requested your stamped Exam Hall Ticket scan.',
+              time: '2 hours ago',
+              read: false
+            },
+            {
+              id: 'n3',
+              ticketId: 'CSMS-2026-00103',
+              title: 'Ticket Resolved: CSMS-2026-00103',
+              body: 'Hostel solar geyser issue resolved. Please rate your resolution experience.',
+              time: '14 hours ago',
+              read: true
+            }
+          ],
+          auditLogs: [
+            { id: 'AUD-904', time: hoursFromNow(-1.5), actor: 'Priya Nair (Triage)', action: 'INTERNAL_NOTE', target: 'CSMS-2026-00104', detail: 'Flagged anonymous canteen water complaint for urgent hygiene inspection.' },
+            { id: 'AUD-903', time: hoursFromNow(-4), actor: 'SLA_MONITOR_BOT', action: 'SLA_ESCALATION', target: 'CSMS-2026-00106', detail: '48h High-Priority SLA breached; escalated to Head of Lab Operations.' },
+            { id: 'AUD-902', time: hoursFromNow(-10), actor: 'Dr. Rajesh Verma (Resolver)', action: 'SLA_CLOCK_PAUSED', target: 'CSMS-2026-00102', detail: 'Transitioned to Pending Student Info; SLA timer suspended.' },
+            { id: 'AUD-901', time: hoursFromNow(-14), actor: 'Dr. Rajesh Verma (Resolver)', action: 'STATE_RESOLVED', target: 'CSMS-2026-00103', detail: 'Marked Resolved and dispatched student satisfaction survey.' }
+          ]
+        };
+      }
+
+      // Load or initialize state
+      let state = loadState();
+      let activeDrawerTicketId = null;
+      let wizardStep = 1;
+      let wizardFiles = [];
+      let lastCreatedTicketId = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.tickets)) {
+              return parsed;
+            }
+          }
+        } catch (err) {
+          console.error('Failed to read localStorage:', err);
+        }
+        const seed = getSeedState();
+        saveState(seed);
+        return seed;
+      }
+
+      function saveState(nextState = state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+        } catch (err) {
+          console.error('Failed to save state:', err);
+        }
+      }
+
+      // Toast helper (replaces alert/confirm)
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const colors = {
+          success: 'bg-emerald-900 text-white border-emerald-700',
+          warning: 'bg-amber-900 text-white border-amber-700',
+          error: 'bg-rose-900 text-white border-rose-700',
+          info: 'bg-navy-900 text-white border-navy-700'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-lg border flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
+        toast.innerHTML = `
+          <span>${escapeHTML(message)}</span>
+          <button type="button" class="text-white/70 hover:text-white font-bold">&times;</button>
+        `;
+        toast.querySelector('button').addEventListener('click', () => toast.remove());
+        container.appendChild(toast);
+        setTimeout(() => {
+          if (toast.parentNode) toast.remove();
+        }, 4200);
+      }
+
+      function escapeHTML(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatDateTime(iso) {
+        const d = new Date(iso);
+        return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) +
+          ' • ' +
+          d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      // Compute SLA status badge info
+      function getSLAInfo(ticket) {
+        if (ticket.status === 'Resolved' || ticket.status === 'Closed') {
+          return {
+            label: 'SLA Met / Completed',
+            badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            isBreached: false,
+            isAtRisk: false
+          };
+        }
+        if (ticket.slaPaused || ticket.status === 'Pending Student Info') {
+          return {
+            label: 'SLA Paused (Awaiting Student)',
+            badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+            isBreached: false,
+            isAtRisk: false
+          };
+        }
+        const diffMs = new Date(ticket.slaDeadline).getTime() - Date.now();
+        const diffHours = diffMs / (1000 * 60 * 60);
+
+        if (diffMs <= 0) {
+          const overdueHrs = Math.max(1, Math.abs(Math.round(diffHours)));
+          return {
+            label: `Breached (${overdueHrs}h overdue)`,
+            badgeClass: 'bg-rose-100 text-rose-800 border-rose-300 font-bold',
+            isBreached: true,
+            isAtRisk: false
+          };
+        }
+        if (diffHours <= 8) {
+          const hrsLeft = Math.max(1, Math.round(diffHours));
+          return {
+            label: `At Risk (${hrsLeft}h left)`,
+            badgeClass: 'bg-amber-100 text-amber-800 border-amber-300 font-semibold',
+            isBreached: false,
+            isAtRisk: true
+          };
+        }
+        if (diffHours < 48) {
+          return {
+            label: `${Math.round(diffHours)}h remaining`,
+            badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
+            isBreached: false,
+            isAtRisk: false
+          };
+        }
+        return {
+          label: `${Math.ceil(diffHours / 24)}d remaining`,
+          badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
+          isBreached: false,
+          isAtRisk: false
+        };
+      }
+
+      function getStatusBadgeClass(status) {
+        const map = {
+          'Submitted': 'bg-slate-100 text-slate-700 border-slate-200',
+          'Under Review': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+          'Assigned': 'bg-blue-50 text-blue-700 border-blue-200',
+          'In Progress': 'bg-sky-100 text-sky-800 border-sky-200',
+          'Pending Student Info': 'bg-amber-100 text-amber-800 border-amber-200',
+          'Resolved': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          'Closed': 'bg-slate-200 text-slate-700 border-slate-300',
+          'Reopened': 'bg-rose-100 text-rose-800 border-rose-200'
+        };
+        return map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+      }
+
+      function getPriorityBadgeClass(priority) {
+        const map = {
+          'Critical': 'bg-rose-50 text-rose-700 border-rose-200',
+          'High': 'bg-orange-50 text-orange-700 border-orange-200',
+          'Medium': 'bg-sky-50 text-sky-700 border-sky-200',
+          'Low': 'bg-slate-100 text-slate-600 border-slate-200'
+        };
+        return map[priority] || 'bg-slate-100 text-slate-600';
+      }
+
+      // Filter tickets visible to the current role
+      function getRoleScopedTickets() {
+        if (state.activeRole === 'student') {
+          return state.tickets.filter(t => t.studentRoll === ROLES.student.rollNo);
+        }
+        return state.tickets;
+      }
+
+      // Add audit entry
+      function logAudit(actor, action, target, detail) {
+        const nextNum = 905 + state.auditLogs.length;
+        state.auditLogs.unshift({
+          id: `AUD-${nextNum}`,
+          time: new Date().toISOString(),
+          actor,
+          action,
+          target,
+          detail
+        });
+      }
+
+      // Push notification
+      function pushNotification(ticketId, title, body) {
+        state.notifications.unshift({
+          id: 'n-' + Date.now(),
+          ticketId,
+          title,
+          body,
+          time: 'Just now',
+          read: false
+        });
+      }
+
+      // =====================================================================
+      // RENDERING FUNCTIONS
+      // =====================================================================
+      function renderAll() {
+        renderRoleContext();
+        renderNotifications();
+        renderKPIs();
+        renderTicketsTable();
+        renderAnalytics();
+        if (activeDrawerTicketId) {
+          const exists = state.tickets.find(t => t.id === activeDrawerTicketId);
+          if (exists) renderDrawerContent(exists);
+        }
+      }
+
+      function renderRoleContext() {
+        const role = ROLES[state.activeRole];
+        document.getElementById('role-switcher').value = state.activeRole;
+        document.getElementById('role-avatar').textContent = role.avatar;
+        document.getElementById('role-banner-title').textContent = role.title;
+        document.getElementById('role-badge-pill').textContent = role.badge;
+        document.getElementById('role-banner-subtitle').textContent = role.subtitle;
+
+        // Tab states
+        const qBtn = document.getElementById('tab-queue-btn');
+        const aBtn = document.getElementById('tab-analytics-btn');
+        const qView = document.getElementById('queue-view');
+        const aView = document.getElementById('analytics-view');
+
+        if (state.activeTab === 'analytics') {
+          aBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-navy-900 shadow-sm transition';
+          qBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-navy-900 transition';
+          qView.classList.add('hidden');
+          aView.classList.remove('hidden');
+        } else {
+          qBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-navy-900 shadow-sm transition';
+          aBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-navy-900 transition';
+          aView.classList.add('hidden');
+          qView.classList.remove('hidden');
+        }
+      }
+
+      function renderNotifications() {
+        const unreadCount = state.notifications.filter(n => !n.read).length;
+        const badge = document.getElementById('notif-badge');
+        if (unreadCount > 0) {
+          badge.textContent = unreadCount;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+
+        const list = document.getElementById('notif-list');
+        if (state.notifications.length === 0) {
+          list.innerHTML = `<div class="p-4 text-center text-xs text-slate-500">No notifications yet.</div>`;
+          return;
+        }
+        list.innerHTML = state.notifications.map(n => `
+          <button
+            type="button"
+            data-notif-id="${escapeHTML(n.id)}"
+            data-ticket-id="${escapeHTML(n.ticketId)}"
+            class="w-full text-left px-4 py-3 hover:bg-slate-50 transition flex items-start gap-3 ${n.read ? 'opacity-70' : 'bg-sky-50/40'}"
+          >
+            <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.read ? 'bg-slate-300' : 'bg-sky-500'}"></span>
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-bold text-navy-900 truncate">${escapeHTML(n.title)}</p>
+              <p class="text-xs text-slate-600 mt-0.5 line-clamp-2">${escapeHTML(n.body)}</p>
+              <span class="text-[10px] text-slate-400 mt-1 block">${escapeHTML(n.time)}</span>
+            </div>
+          </button>
+        `).join('');
+
+        list.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nid = btn.getAttribute('data-notif-id');
+            const tid = btn.getAttribute('data-ticket-id');
+            const found = state.notifications.find(item => item.id === nid);
+            if (found) found.read = true;
+            saveState();
+            renderNotifications();
+            document.getElementById('notif-dropdown').classList.add('hidden');
+            if (tid) openTicketDrawer(tid);
+          });
+        });
+      }
+
+      function renderKPIs() {
+        const scoped = getRoleScopedTickets();
+        const total = scoped.length;
+        const openCount = scoped.filter(t => !['Resolved', 'Closed'].includes(t.status)).length;
+        const atRiskOrBreached = scoped.filter(t => {
+          const sla = getSLAInfo(t);
+          return sla.isBreached || sla.isAtRisk;
+        }).length;
+        const resolvedCount = scoped.filter(t => ['Resolved', 'Closed'].includes(t.status)).length;
+
+        const cards = [
+          {
+            label: state.activeRole === 'student' ? 'My Total Complaints' : 'Total Campus Complaints',
+            value: total,
+            sub: state.activeRole === 'student' ? 'All academic & hostel filings' : 'Across 7 university units',
+            accent: 'border-l-navy-900',
+            iconBg: 'bg-navy-50 text-navy-900',
+            icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />`
+          },
+          {
+            label: 'Active / In Progress',
+            value: openCount,
+            sub: `${scoped.filter(t => t.status === 'Pending Student Info').length} awaiting student info`,
+            accent: 'border-l-sky-500',
+            iconBg: 'bg-sky-50 text-sky-600',
+            icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />`
+          },
+          {
+            label: 'SLA At-Risk / Breached',
+            value: atRiskOrBreached,
+            sub: atRiskOrBreached > 0 ? 'Requires immediate escalation' : 'All timers within threshold',
+            accent: atRiskOrBreached > 0 ? 'border-l-rose-500' : 'border-l-emerald-500',
+            iconBg: atRiskOrBreached > 0 ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600',
+            icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />`
+          },
+          {
+            label: 'Resolved & Closed',
+            value: resolvedCount,
+            sub: 'Avg Resolution Time: 18.4 hrs',
+            accent: 'border-l-emerald-500',
+            iconBg: 'bg-emerald-50 text-emerald-600',
+            icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />`
+          }
+        ];
+
+        document.getElementById('kpi-section').innerHTML = cards.map(c => `
+          <div class="bg-white rounded-2xl border border-slate-200 border-l-4 ${c.accent} p-4 shadow-sm flex items-start justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-500">${escapeHTML(c.label)}</p>
+              <p class="text-2xl font-extrabold text-navy-900 mt-1">${c.value}</p>
+              <p class="text-[11px] text-slate-400 mt-1">${escapeHTML(c.sub)}</p>
+            </div>
+            <div class="w-10 h-10 rounded-xl ${c.iconBg} flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                ${c.icon}
+              </svg>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function getFilteredTickets() {
+        const scoped = getRoleScopedTickets();
+        const search = document.getElementById('filter-search').value.trim().toLowerCase();
+        const status = document.getElementById('filter-status').value;
+        const category = document.getElementById('filter-category').value;
+        const priority = document.getElementById('filter-priority').value;
+
+        return scoped.filter(t => {
+          if (status !== 'ALL' && t.status !== status) return false;
+          if (category !== 'ALL' && t.category !== category) return false;
+          if (priority !== 'ALL' && t.priority !== priority) return false;
+          if (search) {
+            const studentDisplay = t.isAnonymous && state.activeRole !== 'student' && state.activeRole !== 'admin'
+              ? 'anonymous confidential'
+              : `${t.studentName} ${t.studentRoll}`;
+            const hay = `${t.id} ${t.subject} ${t.location} ${t.category} ${t.dept} ${studentDisplay}`.toLowerCase();
+            if (!hay.includes(search)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderTicketsTable() {
+        const filtered = getFilteredTickets();
+        const tbody = document.getElementById('tickets-table-body');
+        const emptyState = document.getElementById('empty-tickets-state');
+        document.getElementById('ticket-count-label').textContent = `Showing ${filtered.length} of ${getRoleScopedTickets().length} complaints`;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+        emptyState.classList.add('hidden');
+
+        tbody.innerHTML = filtered.map(t => {
+          const sla = getSLAInfo(t);
+          const isMasked = t.isAnonymous && (state.activeRole === 'triage' || state.activeRole === 'resolver');
+          const complainantText = isMasked
+            ? 'Confidential Student (ID Masked)'
+            : `${t.studentName} (${t.studentRoll})`;
+
+          return `
+            <tr class="hover:bg-slate-50/90 transition cursor-pointer group" data-open-ticket="${escapeHTML(t.id)}">
+              <td class="px-4 py-3.5 whitespace-nowrap align-top">
+                <div class="font-mono text-xs font-bold text-navy-900 group-hover:text-sky-600 transition">
+                  ${escapeHTML(t.id)}
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">
+                  ${escapeHTML(t.incidentDate)}
+                </div>
+                ${t.isAnonymous ? `<span class="inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">Anonymous</span>` : ''}
+              </td>
+              <td class="px-4 py-3.5 align-top max-w-xs">
+                <div class="font-semibold text-slate-900 text-sm line-clamp-1">
+                  ${escapeHTML(t.subject)}
+                </div>
+                <div class="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                  <span>📍 ${escapeHTML(t.location)}</span>
+                  <span>•</span>
+                  <span>${escapeHTML(complainantText)}</span>
+                </div>
+              </td>
+              <td class="px-4 py-3.5 align-top">
+                <div class="text-xs font-semibold text-slate-800">${escapeHTML(t.category)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHTML(t.dept)}</div>
+              </td>
+              <td class="px-4 py-3.5 whitespace-nowrap align-top">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getPriorityBadgeClass(t.priority)}">
+                  ${escapeHTML(t.priority)}
+                </span>
+              </td>
+              <td class="px-4 py-3.5 whitespace-nowrap align-top">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getStatusBadgeClass(t.status)}">
+                  ${escapeHTML(t.status)}
+                </span>
+                ${t.feedback ? `<div class="text-[11px] text-amber-500 font-bold mt-1">${'★'.repeat(t.feedback.rating)}</div>` : ''}
+              </td>
+              <td class="px-4 py-3.5 whitespace-nowrap align-top">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs border ${sla.badgeClass}">
+                  ${escapeHTML(sla.label)}
+                </span>
+              </td>
+              <td class="px-4 py-3.5 whitespace-nowrap text-right align-top">
+                <button
+                  type="button"
+                  data-open-ticket="${escapeHTML(t.id)}"
+                  class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-navy-900 text-navy-900 hover:text-white text-xs font-semibold transition"
+                >
+                  Inspect
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('[data-open-ticket]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openTicketDrawer(el.getAttribute('data-open-ticket'));
+          });
+        });
+      }
+
+      // =====================================================================
+      // TICKET INSPECTION DRAWER & ROLE WORKFLOWS
+      // =====================================================================
+      function openTicketDrawer(ticketId) {
+        const ticket = state.tickets.find(t => t.id === ticketId);
+        if (!ticket) {
+          showToast(`Ticket ID "${ticketId}" was not found.`, 'error');
+          return;
+        }
+        activeDrawerTicketId = ticketId;
+        renderDrawerContent(ticket);
+        document.getElementById('ticket-drawer').classList.remove('hidden');
+      }
+
+      function closeTicketDrawer() {
+        activeDrawerTicketId = null;
+        document.getElementById('ticket-drawer').classList.add('hidden');
+      }
+
+      function renderDrawerContent(t) {
+        const sla = getSLAInfo(t);
+        document.getElementById('drawer-ticket-id').textContent = t.id;
+        document.getElementById('drawer-status-badge').textContent = t.status;
+        document.getElementById('drawer-ticket-subject').textContent = t.subject;
+
+        const anonPill = document.getElementById('drawer-anon-pill');
+        if (t.isAnonymous) anonPill.classList.remove('hidden');
+        else anonPill.classList.add('hidden');
+
+        const slaPill = document.getElementById('drawer-sla-pill');
+        slaPill.textContent = sla.label;
+        slaPill.className = `text-xs font-semibold px-2.5 py-1 rounded-lg border ${sla.badgeClass}`;
+
+        // Horizontal Visual Lifecycle Stepper
+        const steps = ['Submitted', 'Under Review', 'Assigned', 'In Progress', 'Resolved', 'Closed'];
+        const effectiveStatus = t.status === 'Pending Student Info' || t.status === 'Reopened' ? 'In Progress' : t.status;
+        const currentIdx = steps.indexOf(effectiveStatus);
+
+        document.getElementById('lifecycle-stepper').innerHTML = steps.map((step, idx) => {
+          const completed = idx <= currentIdx;
+          const isCurrent = idx === currentIdx;
+          return `
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border ${
+                isCurrent
+                  ? 'bg-navy-900 text-white border-navy-900 ring-4 ring-sky-100'
+                  : completed
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-white text-slate-400 border-slate-300'
+              }">
+                ${completed && !isCurrent ? '✓' : idx + 1}
+              </div>
+              <span class="text-[11px] font-semibold mt-1.5 ${isCurrent ? 'text-navy-900' : completed ? 'text-emerald-700' : 'text-slate-400'}">
+                ${step}
+              </span>
+            </div>
+          `;
+        }).join('');
+
+        // Metadata
+        const isMasked = t.isAnonymous && (state.activeRole === 'triage' || state.activeRole === 'resolver');
+        document.getElementById('drawer-student').textContent = isMasked
+          ? 'Anonymous / Identity Masked'
+          : `${t.studentName} (${t.studentRoll})`;
+        document.getElementById('drawer-dept').textContent = t.dept;
+        document.getElementById('drawer-category').textContent = `${t.category} • ${t.subcategory}`;
+        document.getElementById('drawer-location').textContent = `${t.location} (${t.incidentDate})`;
+        document.getElementById('drawer-description').textContent = t.description;
+
+        // Attachments
+        const attContainer = document.getElementById('drawer-attachments');
+        if (t.attachments && t.attachments.length > 0) {
+          attContainer.innerHTML = t.attachments.map(a => `
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700">
+              <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+              </svg>
+              ${escapeHTML(a.name)} <span class="text-slate-400">(${escapeHTML(a.size)})</span>
+            </span>
+          `).join('');
+        } else {
+          attContainer.innerHTML = `<span class="text-xs text-slate-400 italic">No supporting documents attached.</span>`;
+        }
+
+        // Resolution Summary Box
+        const resBox = document.getElementById('drawer-resolution-box');
+        if (t.resolutionSummary) {
+          resBox.classList.remove('hidden');
+          document.getElementById('drawer-resolution-text').textContent = t.resolutionSummary;
+        } else {
+          resBox.classList.add('hidden');
+        }
+
+        // Render Role-Specific Workflow Controls
+        renderRoleWorkflowPanel(t);
+
+        // Render Two-Way Communication Timeline (filtering internal notes if Student)
+        const isStaff = state.activeRole !== 'student';
+        const internalToggleWrap = document.getElementById('internal-note-toggle-wrap');
+        const visibilityHint = document.getElementById('thread-visibility-hint');
+        document.getElementById('internal-note-checkbox').checked = false;
+
+        if (isStaff) {
+          internalToggleWrap.classList.remove('hidden');
+          visibilityHint.textContent = 'Staff View: Amber notes are hidden from Students';
+        } else {
+          internalToggleWrap.classList.add('hidden');
+          visibilityHint.textContent = 'Public Official Case Log';
+        }
+
+        const visibleItems = t.timeline.filter(item => isStaff || !item.internal);
+        document.getElementById('drawer-timeline').innerHTML = visibleItems.map(item => {
+          if (item.internal) {
+            return `
+              <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-amber-900 flex items-center gap-1.5">
+                    🔒 ${escapeHTML(item.actor)}
+                    <span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950">Staff-Only Internal Note</span>
+                  </span>
+                  <span class="text-[11px] text-amber-700">${formatDateTime(item.time)}</span>
+                </div>
+                <p class="text-amber-950 leading-relaxed">${escapeHTML(item.text)}</p>
+              </div>
+            `;
+          }
+          if (item.type === 'status') {
+            return `
+              <div class="flex items-start gap-2.5 text-xs text-slate-600 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/80">
+                <span class="w-2 h-2 rounded-full bg-navy-600 mt-1.5 shrink-0"></span>
+                <div class="flex-1">
+                  <span class="font-semibold text-navy-900">${escapeHTML(item.actor)}:</span>
+                  <span>${escapeHTML(item.text)}</span>
+                  <span class="text-[10px] text-slate-400 block mt-0.5">${formatDateTime(item.time)}</span>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="p-3.5 rounded-2xl bg-white border border-slate-200 text-xs space-y-1 shadow-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-navy-900">${escapeHTML(item.actor)}</span>
+                <span class="text-[11px] text-slate-400">${formatDateTime(item.time)}</span>
+              </div>
+              <p class="text-slate-700 text-sm leading-relaxed">${escapeHTML(item.text)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderRoleWorkflowPanel(t) {
+        const panel = document.getElementById('role-workflow-panel');
+        const role = state.activeRole;
+
+        // 1. TRIAGE OFFICER WORKFLOW
+        if (role === 'triage') {
+          panel.innerHTML = `
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-navy-900">Triage Officer Routing & Classification Controls</h4>
+              <span class="text-[11px] text-slate-500">FR-12 / FR-13 / FR-15</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Target Department</label>
+                <select id="triage-dept-select" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 bg-white">
+                  ${DEPARTMENTS.map(d => `<option value="${escapeHTML(d)}" ${t.dept === d ? 'selected' : ''}>${escapeHTML(d)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Priority Level</label>
+                <select id="triage-priority-select" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 bg-white">
+                  ${['Critical', 'High', 'Medium', 'Low'].map(p => `<option value="${p}" ${t.priority === p ? 'selected' : ''}>${p}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Lifecycle State</label>
+                <select id="triage-status-select" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 bg-white">
+                  ${['Submitted', 'Under Review', 'Assigned', 'Closed'].map(s => `<option value="${s}" ${t.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <button id="triage-dup-btn" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">
+                Flag as Duplicate Ticket
+              </button>
+              <button id="triage-apply-btn" type="button" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold">
+                Save Triage & Route Ticket
+              </button>
+            </div>
+          `;
+
+          document.getElementById('triage-apply-btn').addEventListener('click', () => {
+            const newDept = document.getElementById('triage-dept-select').value;
+            const newPrio = document.getElementById('triage-priority-select').value;
+            const newStatus = document.getElementById('triage-status-select').value;
+            const prevStatus = t.status;
+
+            t.dept = newDept;
+            t.priority = newPrio;
+            t.status = newStatus;
+            t.slaPaused = false;
+
+            const slaHrs = state.slaPolicies[newPrio].resolutionHours;
+            t.slaDeadline = new Date(new Date(t.createdAt).getTime() + slaHrs * 3600 * 1000).toISOString();
+
+            t.timeline.push({
+              type: 'status',
+              actor: 'Priya Nair (Triage Officer)',
+              text: `Updated routing to ${newDept} (${newPrio} priority) and set status to ${newStatus}.`,
+              time: new Date().toISOString(),
+              internal: false
+            });
+            logAudit('Priya Nair (Triage)', 'TRIAGE_ROUTE', t.id, `${prevStatus} -> ${newStatus} | Dept: ${newDept} | Priority: ${newPrio}`);
+            pushNotification(t.id, `Ticket Updated: ${t.id}`, `Routed to ${newDept} with status ${newStatus}.`);
+            saveState();
+            renderAll();
+            showToast(`Ticket ${t.id} routed to ${newDept}.`, 'success');
+          });
+
+          document.getElementById('triage-dup-btn').addEventListener('click', () => {
+            t.status = 'Closed';
+            t.isDuplicateOf = 'CSMS-2026-00101';
+            t.resolutionSummary = 'Closed as duplicate of master incident CSMS-2026-00101. Student subscribed to master resolution updates.';
+            t.timeline.push({
+              type: 'status',
+              actor: 'Priya Nair (Triage Officer)',
+              text: 'Flagged as duplicate of CSMS-2026-00101 and transitioned to Closed.',
+              time: new Date().toISOString(),
+              internal: false
+            });
+            logAudit('Priya Nair (Triage)', 'DUPLICATE_CLOSED', t.id, 'Linked to master ticket CSMS-2026-00101');
+            saveState();
+            renderAll();
+            showToast(`${t.id} linked as duplicate & closed.`, 'info');
+          });
+          return;
+        }
+
+        // 2. DEPARTMENT RESOLVER WORKFLOW
+        if (role === 'resolver' || role === 'admin') {
+          panel.innerHTML = `
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-navy-900">Department Investigation & Resolution Actions</h4>
+              <span class="text-[11px] text-slate-500">FR-17 / FR-25</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="res-inprogress-btn" type="button" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">
+                Mark In Progress (Resume SLA)
+              </button>
+              <button id="res-reqinfo-btn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-navy-950 text-xs font-semibold">
+                Request Student Info (Pause SLA)
+              </button>
+            </div>
+            <div class="pt-2 border-t border-slate-200 space-y-2">
+              <label class="block text-xs font-semibold text-slate-700">Official Resolution Report (Required to Resolve)</label>
+              <textarea id="res-summary-input" rows="2" placeholder="Enter root cause fixed, replacement details, or official academic action taken..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">${escapeHTML(t.resolutionSummary || '')}</textarea>
+              <div class="flex justify-end">
+                <button id="res-resolve-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs">
+                  ✓ Resolve Ticket & Notify Student
+                </button>
+              </div>
+            </div>
+          `;
+
+          const actorLabel = role === 'admin' ? 'Prof. Meera Krishnan (Admin)' : 'Dr. Rajesh Verma (Resolver)';
+
+          document.getElementById('res-inprogress-btn').addEventListener('click', () => {
+            t.status = 'In Progress';
+            t.slaPaused = false;
+            t.timeline.push({
+              type: 'status',
+              actor: actorLabel,
+              text: 'Investigation active — status set to In Progress (SLA timer running).',
+              time: new Date().toISOString(),
+              internal: false
+            });
+            logAudit(actorLabel, 'STATE_IN_PROGRESS', t.id, 'Investigation started / resumed');
+            saveState();
+            renderAll();
+            showToast(`${t.id} moved to In Progress.`, 'info');
+          });
+
+          document.getElementById('res-reqinfo-btn').addEventListener('click', () => {
+            t.status = 'Pending Student Info';
+            t.slaPaused = true;
+            t.timeline.push({
+              type: 'status',
+              actor: actorLabel,
+              text: 'Requested additional clarification/documents from student. SLA countdown clock paused.',
+              time: new Date().toISOString(),
+              internal: false
+            });
+            logAudit(actorLabel, 'SLA_CLOCK_PAUSED', t.id, 'Set to Pending Student Info');
+            pushNotification(t.id, `Action Required: ${t.id}`, 'Department officer requested additional information on your complaint.');
+            saveState();
+            renderAll();
+            showToast(`SLA paused; awaiting student reply on ${t.id}.`, 'warning');
+          });
+
+          document.getElementById('res-resolve-btn').addEventListener('click', () => {
+            const summary = document.getElementById('res-summary-input').value.trim();
+            if (!summary) {
+              showToast('Please write an official resolution summary before closing the investigation.', 'error');
+              return;
+            }
+            t.status = 'Resolved';
+            t.slaPaused = false;
+            t.resolutionSummary = summary;
+            t.timeline.push({
+              type: 'status',
+              actor: actorLabel,
+              text: `Ticket marked Resolved: "${summary}"`,
+              time: new Date().toISOString(),
+              internal: false
+            });
+            logAudit(actorLabel, 'STATE_RESOLVED', t.id, 'Published official resolution summary');
+            pushNotification(t.id, `Grievance Resolved: ${t.id}`, 'Your complaint has been resolved. Please rate your experience.');
+            saveState();
+            renderAll();
+            showToast(`${t.id} resolved & satisfaction survey triggered!`, 'success');
+          });
+          return;
+        }
+
+        // 3. STUDENT / COMPLAINANT WORKFLOW
+        if (role === 'student') {
+          if (t.status === 'Resolved') {
+            panel.innerHTML = `
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">Resolution Review & Student Feedback (FR-30 / FR-31)</h4>
+                  <span class="text-[11px] font-semibold text-slate-500">7-Day Dispute Window Active</span>
+                </div>
+
+                ${
+                  t.feedback
+                    ? `<div class="p-3 rounded-xl bg-white border border-emerald-200 text-xs">
+                        <span class="font-bold text-navy-900">Your Submitted Rating:</span>
+                        <span class="text-amber-500 font-bold ml-1">${'★'.repeat(t.feedback.rating)}${'☆'.repeat(5 - t.feedback.rating)}</span>
+                        <p class="text-slate-600 mt-1">${escapeHTML(t.feedback.comment || 'No additional comments.')}</p>
+                      </div>`
+                    : `<div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                        <p class="text-xs font-semibold text-navy-900">How satisfied are you with the university's resolution?</p>
+                        <div class="flex items-center gap-2">
+                          <select id="student-rating-select" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold">
+                            <option value="5">★★★★★ (5 - Excellent)</option>
+                            <option value="4">★★★★☆ (4 - Good)</option>
+                            <option value="3">★★★☆☆ (3 - Satisfactory)</option>
+                            <option value="2">★★☆☆☆ (2 - Poor)</option>
+                            <option value="1">★☆☆☆☆ (1 - Unresolved)</option>
+                          </select>
+                          <input type="text" id="student-feedback-comment" placeholder="Optional feedback comment..." class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
+                          <button id="submit-feedback-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                            Confirm & Close
+                          </button>
+                        </div>
+                      </div>`
+                }
+
+                <div class="pt-2 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <span class="text-xs text-slate-600">Issue still persists? Reopen within 7 calendar days:</span>
+                  <div class="flex items-center gap-2">
+                    <input type="text" id="reopen-reason-input" placeholder="Reason for reopening..." class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+                    <button id="student-reopen-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shrink-0">
+                      Reopen Ticket
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+
+            const fbBtn = document.getElementById('submit-feedback-btn');
+            if (fbBtn) {
+              fbBtn.addEventListener('click', () => {
+                const rating = parseInt(document.getElementById('student-rating-select').value, 10);
+                const comment = document.getElementById('student-feedback-comment').value.trim();
+                t.feedback = { rating, comment, submittedAt: new Date().toISOString() };
+                t.status = 'Closed';
+                t.timeline.push({
+                  type: 'status',
+                  actor: 'Aarav Sharma (Student)',
+                  text: `Submitted ${rating}/5 star satisfaction feedback and confirmed ticket Closure.`,
+                  time: new Date().toISOString(),
+                  internal: false
+                });
+                logAudit('Aarav Sharma (Student)', 'FEEDBACK_CLOSED', t.id, `Rated ${rating}/5 stars`);
+                saveState();
+                renderAll();
+                showToast('Thank you! Your feedback has been recorded and ticket closed.', 'success');
+              });
+            }
+
+            document.getElementById('student-reopen-btn').addEventListener('click', () => {
+              const reason = document.getElementById('reopen-reason-input').value.trim();
+              if (!reason) {
+                showToast('Please enter a brief reason before reopening the ticket.', 'error');
+                return;
+              }
+              t.status = 'Reopened';
+              t.priority = 'High';
+              t.slaDeadline = hoursFromNow(48);
+              t.timeline.push({
+                type: 'status',
+                actor: 'Aarav Sharma (Student)',
+                text: `Ticket Reopened within 7-day dispute window. Reason: "${reason}"`,
+                time: new Date().toISOString(),
+                internal: false
+              });
+              logAudit('Aarav Sharma (Student)', 'TICKET_REOPENED', t.id, reason);
+              pushNotification(t.id, `Ticket Reopened: ${t.id}`, `Student reopened resolved complaint: ${reason}`);
+              saveState();
+              renderAll();
+              showToast(`${t.id} has been reopened and escalated to High priority.`, 'warning');
+            });
+          } else if (t.status === 'Pending Student Info') {
+            panel.innerHTML = `
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-amber-800">Department Clarification Requested</h4>
+                  <p class="text-xs text-slate-600 mt-0.5">Post your response below to automatically resume investigation and unpause the SLA clock.</p>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 shrink-0">SLA Paused</span>
+              </div>
+            `;
+          } else {
+            panel.innerHTML = `
+              <div class="flex items-center justify-between text-xs text-slate-600">
+                <span>Need to add more context or follow up with <strong>${escapeHTML(t.dept)}</strong>? Use the message box below.</span>
+                <span class="font-mono text-[11px] text-slate-400">FR-27</span>
+              </div>
+            `;
+          }
+        }
+      }
+
+      // =====================================================================
+      // ADMIN ANALYTICS & GOVERNANCE RENDERING
+      // =====================================================================
+      function renderAnalytics() {
+        const tickets = state.tickets;
+        document.getElementById('chart-total-badge').textContent = `${tickets.length} Total Tickets`;
+
+        // 1. Category Bar Chart
+        const categories = Object.keys(CATEGORY_META);
+        const maxCount = Math.max(1, ...categories.map(c => tickets.filter(t => t.category === c).length));
+
+        document.getElementById('category-chart-bars').innerHTML = categories.map(cat => {
+          const count = tickets.filter(t => t.category === cat).length;
+          const pct = Math.round((count / maxCount) * 100);
+          return `
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-700">${escapeHTML(cat)}</span>
+                <span class="font-bold text-navy-900">${count}</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-navy-800 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // 2. Lifecycle & SLA Compliance Stacked Bar
+        const buckets = [
+          { label: 'New / Triage', statuses: ['Submitted', 'Under Review', 'Assigned'], color: 'bg-indigo-500' },
+          { label: 'In Progress / Reopened', statuses: ['In Progress', 'Reopened'], color: 'bg-sky-500' },
+          { label: 'Awaiting Student', statuses: ['Pending Student Info'], color: 'bg-amber-400' },
+          { label: 'Resolved / Closed', statuses: ['Resolved', 'Closed'], color: 'bg-emerald-500' }
+        ];
+
+        const total = Math.max(1, tickets.length);
+        document.getElementById('lifecycle-stacked-bar').innerHTML = buckets.map(b => {
+          const count = tickets.filter(t => b.statuses.includes(t.status)).length;
+          const widthPct = (count / total) * 100;
+          return `<div class="${b.color} h-full transition-all duration-500" style="width: ${widthPct}%" title="${b.label}: ${count}"></div>`;
+        }).join('');
+
+        document.getElementById('lifecycle-legend').innerHTML = buckets.map(b => {
+          const count = tickets.filter(t => b.statuses.includes(t.status)).length;
+          return `
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full ${b.color} shrink-0"></span>
+              <span class="text-slate-600 truncate">${b.label}: <strong class="text-navy-900">${count}</strong></span>
+            </div>
+          `;
+        }).join('');
+
+        const breachedCount = tickets.filter(t => getSLAInfo(t).isBreached).length;
+        const complianceRate = Math.round(((total - breachedCount) / total) * 100);
+        const compLabel = document.getElementById('sla-compliance-rate-label');
+        compLabel.textContent = `${complianceRate}% SLA Compliant`;
+        compLabel.className = complianceRate >= 85 ? 'font-bold text-emerald-600' : 'font-bold text-amber-600';
+
+        // Avg CSAT
+        const rated = tickets.filter(t => t.feedback && t.feedback.rating);
+        const avgRating = rated.length > 0
+          ? (rated.reduce((acc, t) => acc + t.feedback.rating, 0) / rated.length).toFixed(1)
+          : '4.8';
+        document.getElementById('avg-csat-score').textContent = avgRating;
+
+        // 3. Configurable SLA Policy Table
+        const isAdmin = state.activeRole === 'admin';
+        document.getElementById('sla-save-bar').classList.toggle('hidden', !isAdmin);
+        document.getElementById('sla-edit-hint').textContent = isAdmin ? 'Editable (Admin)' : 'Switch to Admin to Edit';
+
+        document.getElementById('sla-policy-tbody').innerHTML = ['Critical', 'High', 'Medium', 'Low'].map(prio => {
+          const pol = state.slaPolicies[prio];
+          return `
+            <tr>
+              <td class="px-3 py-2.5 font-bold text-navy-900">${prio}</td>
+              <td class="px-3 py-2.5 text-slate-600">${pol.responseHours}h</td>
+              <td class="px-3 py-2.5">
+                <input
+                  type="number"
+                  min="1"
+                  max="720"
+                  data-sla-prio="${prio}"
+                  value="${pol.resolutionHours}"
+                  ${isAdmin ? '' : 'disabled'}
+                  class="w-16 rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-navy-900 disabled:bg-slate-100"
+                />
+              </td>
+              <td class="px-3 py-2.5 text-slate-500">${escapeHTML(pol.escalation)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        // 4. Audit Trail Log
+        document.getElementById('audit-log-container').innerHTML = state.auditLogs.map(log => `
+          <div class="px-4 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1 hover:bg-slate-50">
+            <div>
+              <span class="font-mono font-bold text-navy-900">${escapeHTML(log.id)}</span>
+              <span class="mx-1.5 px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[10px] font-semibold text-slate-700">${escapeHTML(log.action)}</span>
+              <span class="font-semibold text-sky-700">${escapeHTML(log.target)}</span>
+              <p class="text-slate-600 mt-0.5">${escapeHTML(log.detail)}</p>
+            </div>
+            <div class="text-[11px] text-slate-400 sm:text-right shrink-0">
+              <div class="font-medium text-slate-600">${escapeHTML(log.actor)}</div>
+              <div>${formatDateTime(log.time)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // =====================================================================
+      // 3-STEP COMPLAINT WIZARD LOGIC
+      // =====================================================================
+      function populateSubcategories() {
+        const cat = document.getElementById('wiz-category').value;
+        const subs = CATEGORY_META[cat]?.subcategories || ['General Inquiry'];
+        document.getElementById('wiz-subcategory').innerHTML = subs
+          .map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`)
+          .join('');
+      }
+
+      function openWizardModal() {
+        wizardStep = 1;
+        wizardFiles = [];
+        document.getElementById('complaint-wizard-form').reset();
+        document.getElementById('wiz-date').value = new Date().toISOString().split('T')[0];
+        populateSubcategories();
+        renderWizardFiles();
+        updateWizardStepUI();
+        document.getElementById('complaint-wizard-form').classList.remove('hidden');
+        document.getElementById('wizard-confirmation').classList.add('hidden');
+        document.getElementById('wizard-modal').classList.remove('hidden');
+      }
+
+      function closeWizardModal() {
+        document.getElementById('wizard-modal').classList.add('hidden');
+      }
+
+      function updateWizardStepUI() {
+        [1, 2, 3].forEach(s => {
+          document.getElementById(`wizard-step-${s}`).classList.toggle('hidden', s !== wizardStep);
+          const ind = document.getElementById(`wiz-step-ind-${s}`);
+          const circle = ind.querySelector('span');
+          if (s <= wizardStep) {
+            ind.className = 'flex items-center gap-2 text-navy-900';
+            circle.className = 'w-6 h-6 rounded-full bg-navy-900 text-white flex items-center justify-center text-[11px]';
+          } else {
+            ind.className = 'flex items-center gap-2 text-slate-400';
+            circle.className = 'w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[11px]';
+          }
+        });
+
+        document.getElementById('wiz-prev-btn').classList.toggle('hidden', wizardStep === 1);
+        document.getElementById('wiz-next-btn').classList.toggle('hidden', wizardStep === 3);
+        document.getElementById('wiz-submit-btn').classList.toggle('hidden', wizardStep !== 3);
+
+        if (wizardStep === 3) {
+          const cat = document.getElementById('wiz-category').value;
+          const sub = document.getElementById('wiz-subcategory').value;
+          const prio = document.getElementById('wiz-priority').value;
+          const loc = document.getElementById('wiz-location').value;
+          const date = document.getElementById('wiz-date').value;
+          const subj = document.getElementById('wiz-subject').value;
+          const desc = document.getElementById('wiz-description').value;
+          const isAnon = document.getElementById('wiz-anonymous').checked;
+
+          document.getElementById('rev-category').textContent = `${cat} (${sub})`;
+          document.getElementById('rev-dept').textContent = CATEGORY_META[cat].dept;
+          document.getElementById('rev-priority').textContent = `${prio} (${state.slaPolicies[prio].resolutionHours}h SLA)`;
+          document.getElementById('rev-location').textContent = `${loc} • ${date}`;
+          document.getElementById('rev-subject').textContent = subj;
+          document.getElementById('rev-description').textContent = desc;
+          document.getElementById('rev-files').textContent = `${wizardFiles.length} file(s) attached`;
+          document.getElementById('rev-anon-badge').classList.toggle('hidden', !isAnon);
+        }
+      }
+
+      function renderWizardFiles() {
+        const list = document.getElementById('wiz-file-list');
+        if (wizardFiles.length === 0) {
+          list.innerHTML = '';
+          return;
+        }
+        list.innerHTML = wizardFiles.map((f, idx) => `
+          <li class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <span class="font-medium text-navy-900 truncate">${escapeHTML(f.name)} <span class="text-slate-400">(${escapeHTML(f.size)})</span></span>
+            <button type="button" data-remove-file="${idx}" class="text-rose-600 hover:text-rose-800 font-bold px-2">Remove</button>
+          </li>
+        `).join('');
+
+        list.querySelectorAll('[data-remove-file]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.getAttribute('data-remove-file'), 10);
+            wizardFiles.splice(idx, 1);
+            renderWizardFiles();
+          });
+        });
+      }
+
+      // =====================================================================
+      // CSV EXPORT UTILITY
+      // =====================================================================
+      function exportComplaintsCSV() {
+        const rows = getFilteredTickets();
+        const headers = ['Ticket ID', 'Subject', 'Category', 'Department', 'Priority', 'Status', 'Location', 'Incident Date', 'Complainant', 'Anonymous'];
+        const csvLines = [
+          headers.join(','),
+          ...rows.map(t => {
+            const comp = t.isAnonymous ? 'Confidential Student' : `${t.studentName} (${t.studentRoll})`;
+            return [
+              t.id,
+              `"${t.subject.replace(/"/g, '""')}"`,
+              `"${t.category}"`,
+              `"${t.dept}"`,
+              t.priority,
+              t.status,
+              `"${t.location.replace(/"/g, '""')}"`,
+              t.incidentDate,
+              `"${comp}"`,
+              t.isAnonymous ? 'Yes' : 'No'
+            ].join(',');
+          })
+        ];
+
+        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `CSMS_University_Complaints_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        logAudit(ROLES[state.activeRole].name, 'CSV_EXPORT', 'FILTERED_QUEUE', `Exported ${rows.length} complaint records to CSV`);
+        saveState();
+        renderAnalytics();
+        showToast(`Exported ${rows.length} complaints to CSV.`, 'success');
+      }
+
+      // =====================================================================
+      // EVENT LISTENERS WIRING
+      // =====================================================================
+      document.getElementById('role-switcher').addEventListener('change', (e) => {
+        state.activeRole = e.target.value;
+        if (state.activeRole === 'admin') {
+          state.activeTab = 'analytics';
+        }
+        saveState();
+        renderAll();
+        showToast(`Switched perspective to ${ROLES[state.activeRole].badge}`, 'info');
+      });
+
+      document.getElementById('tab-queue-btn').addEventListener('click', () => {
+        state.activeTab = 'queue';
+        saveState();
+        renderRoleContext();
+      });
+
+      document.getElementById('tab-analytics-btn').addEventListener('click', () => {
+        state.activeTab = 'analytics';
+        saveState();
+        renderRoleContext();
+        renderAnalytics();
+      });
+
+      // Quick Ticket Lookup (Desktop & Mobile)
+      function handleLookup(inputId) {
+        const val = document.getElementById(inputId).value.trim().toUpperCase();
+        if (!val) return;
+        const match = state.tickets.find(t => t.id.toUpperCase() === val || t.id.toUpperCase().endsWith(val));
+        if (match) {
+          openTicketDrawer(match.id);
+        } else {
+          showToast(`No ticket found matching "${val}".`, 'error');
+        }
+      }
+
+      document.getElementById('quick-lookup-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleLookup('quick-lookup-input');
+      });
+
+      document.getElementById('mobile-lookup-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleLookup('mobile-lookup-input');
+      });
+
+      // Notification Bell Drawer
+      document.getElementById('notif-bell-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('notif-dropdown').classList.toggle('hidden');
+      });
+
+      document.getElementById('mark-all-read-btn').addEventListener('click', () => {
+        state.notifications.forEach(n => (n.read = true));
+        saveState();
+        renderNotifications();
+      });
+
+      document.addEventListener('click', (e) => {
+        const dropdown = document.getElementById('notif-dropdown');
+        const bell = document.getElementById('notif-bell-btn');
+        if (!dropdown.contains(e.target) && !bell.contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
+
+      // Queue Filters
+      ['filter-search', 'filter-status', 'filter-category', 'filter-priority'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderTicketsTable);
+        document.getElementById(id).addEventListener('change', renderTicketsTable);
+      });
+
+      document.getElementById('clear-filters-btn').addEventListener('click', () => {
+        document.getElementById('filter-search').value = '';
+        document.getElementById('filter-status').value = 'ALL';
+        document.getElementById('filter-category').value = 'ALL';
+        document.getElementById('filter-priority').value = 'ALL';
+        renderTicketsTable();
+      });
+
+      // CSV Export Buttons
+      document.getElementById('export-csv-quick-btn').addEventListener('click', exportComplaintsCSV);
+      document.getElementById('export-csv-admin-btn').addEventListener('click', exportComplaintsCSV);
+
+      // Save SLA Policy Thresholds (Admin)
+      document.getElementById('save-sla-policy-btn').addEventListener('click', () => {
+        document.querySelectorAll('[data-sla-prio]').forEach(input => {
+          const prio = input.getAttribute('data-sla-prio');
+          const val = parseInt(input.value, 10);
+          if (val >= 1) {
+            state.slaPolicies[prio].resolutionHours = val;
+          }
+        });
+        logAudit(ROLES[state.activeRole].name, 'SLA_POLICY_UPDATE', 'GLOBAL_SLA_MATRIX', 'Updated university SLA resolution thresholds');
+        saveState();
+        renderAnalytics();
+        showToast('University SLA policy thresholds updated.', 'success');
+      });
+
+      // Reset Demo Data
+      document.getElementById('reset-demo-btn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = getSeedState();
+        saveState();
+        closeTicketDrawer();
+        renderAll();
+        showToast('Demo university data restored to initial state.', 'info');
+      });
+
+      // Wizard Modal Events
+      document.getElementById('open-wizard-btn').addEventListener('click', openWizardModal);
+      document.getElementById('close-wizard-btn').addEventListener('click', closeWizardModal);
+      document.getElementById('wiz-category').addEventListener('change', populateSubcategories);
+
+      document.getElementById('wiz-file-input').addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        for (const file of files) {
+          if (wizardFiles.length >= 3) {
+            showToast('Maximum 3 attachments allowed per complaint (FR-07).', 'warning');
+            break;
+          }
+          if (file.size > 10 * 1024 * 1024) {
+            showToast(`"${file.name}" exceeds the 10 MB limit.`, 'error');
+            continue;
+          }
+          const sizeStr = file.size >= 1024 * 1024
+            ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+            : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+          wizardFiles.push({
+            name: file.name,
+            size: sizeStr,
+            type: file.name.split('.').pop().toUpperCase()
+          });
+        }
+        e.target.value = '';
+        renderWizardFiles();
+      });
+
+      document.getElementById('wiz-next-btn').addEventListener('click', () => {
+        if (wizardStep === 1) {
+          const loc = document.getElementById('wiz-location').value.trim();
+          const subj = document.getElementById('wiz-subject').value.trim();
+          const desc = document.getElementById('wiz-description').value.trim();
+          if (!loc || !subj || !desc) {
+            showToast('Please complete Location, Subject, and Detailed Description before proceeding.', 'error');
+            return;
+          }
+        }
+        if (wizardStep < 3) {
+          wizardStep += 1;
+          updateWizardStepUI();
+        }
+      });
+
+      document.getElementById('wiz-prev-btn').addEventListener('click', () => {
+        if (wizardStep > 1) {
+          wizardStep -= 1;
+          updateWizardStepUI();
+        }
+      });
+
+      document.getElementById('complaint-wizard-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cat = document.getElementById('wiz-category').value;
+        const sub = document.getElementById('wiz-subcategory').value;
+        const prio = document.getElementById('wiz-priority').value;
+        const loc = document.getElementById('wiz-location').value.trim();
+        const date = document.getElementById('wiz-date').value;
+        const subj = document.getElementById('wiz-subject').value.trim();
+        const desc = document.getElementById('wiz-description').value.trim();
+        const isAnon = document.getElementById('wiz-anonymous').checked;
+
+        const nextSeq = 101 + state.tickets.length;
+        const ticketId = `CSMS-2026-00${nextSeq}`;
+        const assignedDept = CATEGORY_META[cat].dept;
+        const slaHrs = state.slaPolicies[prio].resolutionHours;
+        const nowIso = new Date().toISOString();
+
+        const newTicket = {
+          id: ticketId,
+          subject: subj,
+          category: cat,
+          subcategory: sub,
+          dept: assignedDept,
+          priority: prio,
+          status: 'Submitted',
+          location: loc,
+          incidentDate: date,
+          createdAt: nowIso,
+          slaDeadline: hoursFromNow(slaHrs),
+          slaPaused: false,
+          isAnonymous: isAnon,
+          studentName: ROLES.student.name,
+          studentRoll: ROLES.student.rollNo,
+          studentEmail: 'aarav.23cs1042@university.edu',
+          description: desc,
+          attachments: [...wizardFiles],
+          resolutionSummary: '',
+          feedback: null,
+          isDuplicateOf: null,
+          timeline: [
+            {
+              type: 'status',
+              actor: isAnon ? 'Confidential Student' : `${ROLES.student.name} (Student)`,
+              text: `Grievance registered (${ticketId}) and auto-routed to ${assignedDept}.`,
+              time: nowIso,
+              internal: false
+            }
+          ]
+        };
+
+        state.tickets.unshift(newTicket);
+        lastCreatedTicketId = ticketId;
+        logAudit(
+          isAnon ? 'Confidential Student' : ROLES.student.name,
+          'TICKET_SUBMITTED',
+          ticketId,
+          `Category: ${cat} | Priority: ${prio} | Routed to ${assignedDept}`
+        );
+        pushNotification(
+          ticketId,
+          `New Grievance Registered: ${ticketId}`,
+          `Routed to ${assignedDept} (${prio} priority • ${slaHrs}h SLA).`
+        );
+        saveState();
+        renderAll();
+
+        // Show Confirmation Card
+        document.getElementById('complaint-wizard-form').classList.add('hidden');
+        document.getElementById('conf-ticket-id').textContent = ticketId;
+        document.getElementById('conf-sla-note').textContent =
+          `Auto-routed to ${assignedDept} • Resolution SLA Target: ${slaHrs} Hours.`;
+        document.getElementById('wizard-confirmation').classList.remove('hidden');
+        showToast(`Complaint ${ticketId} submitted successfully!`, 'success');
+      });
+
+      document.getElementById('conf-view-ticket-btn').addEventListener('click', () => {
+        closeWizardModal();
+        if (lastCreatedTicketId) openTicketDrawer(lastCreatedTicketId);
+      });
+
+      document.getElementById('conf-done-btn').addEventListener('click', closeWizardModal);
+
+      // Drawer Close & Threaded Reply Form
+      document.getElementById('close-drawer-btn').addEventListener('click', closeTicketDrawer);
+      document.getElementById('ticket-drawer').addEventListener('click', (e) => {
+        if (e.target.id === 'ticket-drawer') closeTicketDrawer();
+      });
+
+      document.getElementById('thread-reply-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!activeDrawerTicketId) return;
+        const ticket = state.tickets.find(t => t.id === activeDrawerTicketId);
+        if (!ticket) return;
+
+        const input = document.getElementById('thread-reply-input');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const isStaff = state.activeRole !== 'student';
+        const isInternal = isStaff && document.getElementById('internal-note-checkbox').checked;
+        const actorName = state.activeRole === 'student'
+          ? (ticket.isAnonymous ? 'Confidential Student' : `${ROLES.student.name} (Student)`)
+          : ROLES[state.activeRole].name;
+
+        ticket.timeline.push({
+          type: 'message',
+          actor: actorName,
+          text,
+          time: new Date().toISOString(),
+          internal: isInternal
+        });
+
+        // If Student replies while Pending Student Info, automatically resume SLA clock
+        if (state.activeRole === 'student' && ticket.status === 'Pending Student Info') {
+          ticket.status = 'In Progress';
+          ticket.slaPaused = false;
+          ticket.timeline.push({
+            type: 'status',
+            actor: 'SLA Monitor Engine',
+            text: 'Student clarification received — status returned to In Progress and SLA timer resumed.',
+            time: new Date().toISOString(),
+            internal: false
+          });
+          logAudit(actorName, 'SLA_CLOCK_RESUMED', ticket.id, 'Student supplied requested info');
+        }
+
+        if (isInternal) {
+          logAudit(actorName, 'INTERNAL_NOTE', ticket.id, 'Added staff-only internal note');
+        } else {
+          pushNotification(ticket.id, `New Reply on ${ticket.id}`, `${actorName}: ${text.slice(0, 70)}`);
+        }
+
+        input.value = '';
+        document.getElementById('internal-note-checkbox').checked = false;
+        saveState();
+        renderAll();
+        showToast(isInternal ? 'Staff-only internal note added.' : 'Message posted to ticket timeline.', 'success');
+      });
+
+      // Initial Boot
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
